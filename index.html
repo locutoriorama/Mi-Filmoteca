@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Filmoteca</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f;
+  --surface: #141418;
+  --surface2: #1c1c22;
+  --border: #2a2a35;
+  --accent: #e8c97a;
+  --accent2: #c45f3c;
+  --text: #e8e6df;
+  --text-muted: #7a7870;
+  --text-dim: #4a4840;
+  --red: #c45f3c;
+  --gold: #e8c97a;
+  --green: #5a9a6e;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* HEADER */
+header {
+  padding: 48px 48px 32px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+header::after {
+  content: '';
+  position: absolute;
+  top: -80px; right: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(232,201,122,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.logo-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 900;
+  line-height: 0.9;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.logo-title span {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* CONTROLS */
+.controls {
+  padding: 24px 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+input[type="search"] {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 10px 14px 10px 42px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input[type="search"]:focus {
+  border-color: var(--accent);
+}
+
+input[type="search"]::placeholder {
+  color: var(--text-dim);
+}
+
+select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  padding: 10px 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a7870' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+select:focus { border-color: var(--accent); }
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.decade-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.05em;
+}
+
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+.pill.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 500; }
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+}
+
+.view-btn.active { background: var(--accent); color: var(--bg); }
+
+/* RESULTS INFO */
+.results-info {
+  padding: 16px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.results-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.results-count strong {
+  color: var(--accent);
+}
+
+/* MAIN CONTENT */
+main {
+  padding: 32px 48px;
+  min-height: 60vh;
+}
+
+/* TABLE VIEW */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+thead th:hover { color: var(--accent); }
+thead th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+thead th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+
+tbody tr {
+  border-bottom: 1px solid rgba(42,42,53,0.5);
+  transition: background 0.12s;
+  cursor: default;
+}
+
+tbody tr:hover { background: var(--surface); }
+
+tbody td {
+  padding: 14px 16px;
+  font-size: 14px;
+}
+
+.td-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  width: 40px;
+}
+
+.td-title {
+  font-weight: 400;
+  color: var(--text);
+  max-width: 400px;
+}
+
+.td-year {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  width: 70px;
+}
+
+.td-decade {
+  width: 90px;
+}
+
+.decade-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.td-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* GRID VIEW */
+.grid-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 16px;
+  transition: all 0.18s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.card:hover::before { opacity: 1; }
+
+.card-year {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.card-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+/* GROUP VIEW */
+.group-section {
+  margin-bottom: 40px;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.group-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.group-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  letter-spacing: 0.1em;
+}
+
+/* STATS PANEL */
+.stats-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.stat-card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* BAR CHART */
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 50px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+
+.bar-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 30px;
+  flex-shrink: 0;
+}
+
+.top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.top-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.top-rank {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-dim);
+  width: 28px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.top-info { flex: 1; min-width: 0; }
+
+.top-name {
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.top-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* TIMELINE MINI */
+.timeline-dots {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 60px;
+}
+
+.timeline-dot {
+  flex: 1;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  opacity: 0.7;
+  min-width: 4px;
+  transition: opacity 0.2s;
+}
+
+.timeline-dot:hover { opacity: 1; }
+
+.timeline-years {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.timeline-year-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+/* DECADE COLORS */
+.d30 { background: rgba(140,100,180,0.15); color: #b89fd4; border: 1px solid rgba(140,100,180,0.3); }
+.d40 { background: rgba(180,130,80,0.15); color: #d4a86a; border: 1px solid rgba(180,130,80,0.3); }
+.d50 { background: rgba(80,140,180,0.15); color: #6ab4d4; border: 1px solid rgba(80,140,180,0.3); }
+.d60 { background: rgba(196,95,60,0.18); color: #e07a58; border: 1px solid rgba(196,95,60,0.35); }
+.d70 { background: rgba(232,201,122,0.15); color: #e8c97a; border: 1px solid rgba(232,201,122,0.3); }
+.d80 { background: rgba(90,154,110,0.15); color: #7abf94; border: 1px solid rgba(90,154,110,0.3); }
+.d90 { background: rgba(60,130,196,0.15); color: #5aaae0; border: 1px solid rgba(60,130,196,0.3); }
+.d00 { background: rgba(180,80,130,0.15); color: #d46a9e; border: 1px solid rgba(180,80,130,0.3); }
+.d10 { background: rgba(100,180,160,0.15); color: #7ad4bf; border: 1px solid rgba(100,180,160,0.3); }
+.d20 { background: rgba(220,160,60,0.15); color: #dca03c; border: 1px solid rgba(220,160,60,0.3); }
+.dunk { background: rgba(100,100,100,0.15); color: #888; border: 1px solid rgba(100,100,100,0.3); }
+
+/* EMPTY STATE */
+.empty {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.empty-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.empty-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* FOOTER */
+footer {
+  margin-top: 60px;
+  padding: 24px 48px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  header, .controls, main, .results-info, footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.highlight {
+  background: rgba(232,201,122,0.25);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <span class="logo-eyebrow">Colección Personal</span>
+      <h1 class="logo-title">Mi <span>Filmo</span>teca</h1>
+    </div>
+    <div class="stats-bar" id="headerStats"></div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="search" id="searchInput" placeholder="Buscar película..." autocomplete="off">
+  </div>
+
+  <div class="filter-group">
+    <span class="filter-label">Ordenar</span>
+    <select id="sortSelect">
+      <option value="title-asc">Título A→Z</option>
+      <option value="title-desc">Título Z→A</option>
+      <option value="year-asc">Año ↑</option>
+      <option value="year-desc">Año ↓</option>
+      <option value="date-desc">Añadida (reciente)</option>
+      <option value="date-asc">Añadida (antigua)</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <span class="filter-label">Agrupar</span>
+    <select id="groupSelect">
+      <option value="none">Sin agrupar</option>
+      <option value="decade">Por década</option>
+      <option value="year">Por año</option>
+      <option value="letter">Por inicial</option>
+      <option value="dateMonth">Por mes añadido</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <span class="filter-label">Vista</span>
+    <div class="view-toggle">
+      <button class="view-btn active" id="viewTable" title="Tabla">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
+        </svg>
+      </button>
+      <button class="view-btn" id="viewGrid" title="Tarjetas">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+        </svg>
+      </button>
+      <button class="view-btn" id="viewStats" title="Estadísticas">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DECADE FILTER -->
+<div style="padding: 12px 48px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--surface);">
+  <span class="filter-label">Época</span>
+  <div class="decade-pills" id="decadePills"></div>
+</div>
+
+<div class="results-info">
+  <span class="results-count" id="resultsCount"></span>
+  <button id="clearFilters" style="display:none; font-family:'DM Mono',monospace; font-size:11px; background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:5px 12px; border-radius:6px; cursor:pointer; letter-spacing:0.08em;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+    ✕ Limpiar filtros
+  </button>
+</div>
+
+<main id="mainContent"></main>
+
+<footer>
+  <span class="footer-text">Mi Filmoteca Personal · <span id="footerYear"></span> películas únicas</span>
+  <span class="footer-text">Generado automáticamente a partir de tu lista</span>
+</footer>
+
+<script>
+const RAW_MOVIES = [{"title":"1492: La conquista del paraíso","year":1992,"dateAdded":"2024-09-16"},{"title":"1898. Los últimos de Filipinas","year":2016,"dateAdded":"2024-09-16"},{"title":"1941","year":null,"dateAdded":"2024-09-16"},{"title":"1944","year":2015,"dateAdded":"2024-09-16"},{"title":"20.000 leguas de viaje submarino","year":1954,"dateAdded":"2024-09-16"},{"title":"2001: una odisea del espacio","year":1968,"dateAdded":"2024-09-17"},{"title":"2010: Odisea dos","year":1984,"dateAdded":"2024-09-16"},{"title":"55 Días En Pekín","year":1963,"dateAdded":"2024-09-16"},{"title":"Acorralado","year":1982,"dateAdded":"2024-09-16"},{"title":"Adiós pequeña, adiós","year":2007,"dateAdded":"2024-09-16"},{"title":"Aeropuerto","year":1970,"dateAdded":"2024-09-16"},{"title":"Aeropuerto 75","year":1974,"dateAdded":"2024-09-16"},{"title":"Aeropuerto 77","year":1977,"dateAdded":"2024-09-16"},{"title":"Aeropuerto 79. Concorde","year":1979,"dateAdded":"2024-09-16"},{"title":"Aeropuerto: S.O.S. vuelo secuestrado","year":1974,"dateAdded":"2024-09-16"},{"title":"Agente 007 contra el Dr. No","year":1962,"dateAdded":"2024-09-16"},{"title":"Ahí está el detalle","year":1940,"dateAdded":"2024-09-16"},{"title":"Al este del Edén","year":1955,"dateAdded":"2024-09-16"},{"title":"Al servicio secreto de su Majestad","year":1969,"dateAdded":"2024-09-16"},{"title":"Alarma, catástrofe","year":1978,"dateAdded":"2026-02-21"},{"title":"Alejandro el Magno","year":1956,"dateAdded":"2024-09-16"},{"title":"Alerta roja","year":2019,"dateAdded":"2024-09-16"},{"title":"Alguien voló sobre el nido del cuco","year":1975,"dateAdded":"2024-09-16"},{"title":"Alien, el octavo pasajero","year":1979,"dateAdded":"2024-09-16"},{"title":"Alien: Covenant","year":2017,"dateAdded":"2024-09-16"},{"title":"Alien: Resurrección","year":1997,"dateAdded":"2024-09-16"},{"title":"Aliens: El regreso","year":1986,"dateAdded":"2024-09-16"},{"title":"Alien³","year":1992,"dateAdded":"2024-09-16"},{"title":"Alta tensión","year":1987,"dateAdded":"2024-09-16"},{"title":"Amenaza en la sombra","year":1973,"dateAdded":"2026-01-17"},{"title":"Anastasia","year":1956,"dateAdded":"2024-09-16"},{"title":"Anatomía de un asesinato","year":1959,"dateAdded":"2024-09-16"},{"title":"Annie Hall","year":1977,"dateAdded":"2026-01-04"},{"title":"Antes que el diablo sepa que has muerto","year":2007,"dateAdded":"2025-04-18"},{"title":"Aníbal","year":1959,"dateAdded":"2024-09-16"},{"title":"Apocalypse Now","year":1979,"dateAdded":"2024-09-16"},{"title":"Argo","year":2012,"dateAdded":"2024-09-16"},{"title":"Ariane","year":1957,"dateAdded":"2026-02-08"},{"title":"Arma joven","year":1988,"dateAdded":"2026-02-14"},{"title":"Asesinato en el Orient Express","year":1974,"dateAdded":"2024-09-16"},{"title":"Atraco a las tres","year":1962,"dateAdded":"2026-01-02"},{"title":"Atraco perfecto","year":1956,"dateAdded":"2024-09-16"},{"title":"Atrapado en el tiempo","year":1993,"dateAdded":"2024-09-16"},{"title":"Atrapado por su pasado","year":1993,"dateAdded":"2024-09-16"},{"title":"Atrapados En El Espacio","year":1969,"dateAdded":"2024-09-16"},{"title":"Ausencia de malicia","year":1981,"dateAdded":"2024-09-16"},{"title":"Avalancha","year":1978,"dateAdded":"2026-01-17"},{"title":"Ayer, hoy y mañana","year":1963,"dateAdded":"2026-03-13"},{"title":"Banderas de nuestros padres","year":2006,"dateAdded":"2024-09-16"},{"title":"Barrabás","year":1961,"dateAdded":"2024-09-16"},{"title":"Ben-Hur","year":1959,"dateAdded":"2024-09-16"},{"title":"Bernie","year":2012,"dateAdded":"2024-09-16"},{"title":"Bohemian Rhapsody","year":2018,"dateAdded":"2024-09-16"},{"title":"Boinas verdes","year":1968,"dateAdded":"2026-02-14"},{"title":"Bonnie y Clyde","year":1967,"dateAdded":"2024-09-16"},{"title":"Brubaker","year":1980,"dateAdded":"2024-09-16"},{"title":"Buck y el farsante","year":1972,"dateAdded":"2026-01-02"},{"title":"Buffalo Bill y los indios","year":1976,"dateAdded":"2024-09-16"},{"title":"Bullitt","year":1968,"dateAdded":"2024-09-16"},{"title":"Capricornio Uno","year":1977,"dateAdded":"2024-09-16"},{"title":"Cartas desde Iwo Jima","year":2006,"dateAdded":"2024-09-16"},{"title":"Casablanca","year":1943,"dateAdded":"2026-01-04"},{"title":"Casino","year":1995,"dateAdded":"2024-09-16"},{"title":"Casino Royale","year":2006,"dateAdded":"2024-09-16"},{"title":"Caza salvaje","year":1981,"dateAdded":"2024-09-16"},{"title":"Cazador a sueldo","year":1980,"dateAdded":"2024-09-16"},{"title":"Centauros del desierto","year":1956,"dateAdded":"2024-09-16"},{"title":"Charada","year":1963,"dateAdded":"2024-09-16"},{"title":"Chinatown","year":1974,"dateAdded":"2024-09-16"},{"title":"Cinco semanas en globo","year":1962,"dateAdded":"2026-01-03"},{"title":"Ciudadano Kane","year":1941,"dateAdded":"2024-09-16"},{"title":"Cleopatra","year":1963,"dateAdded":"2024-09-16"},{"title":"Coco","year":2017,"dateAdded":"2024-09-16"},{"title":"Cold War","year":2018,"dateAdded":"2024-09-16"},{"title":"Comando","year":1985,"dateAdded":"2024-09-16"},{"title":"Comando en el mar de China","year":1970,"dateAdded":"2026-03-13"},{"title":"Comando secreto","year":1968,"dateAdded":"2024-09-16"},{"title":"Cometieron dos errores","year":1968,"dateAdded":"2024-09-16"},{"title":"Con la muerte en los talones","year":1959,"dateAdded":"2024-09-16"},{"title":"Con la poli en los talones","year":1994,"dateAdded":"2024-09-16"},{"title":"Conan, el bárbaro","year":1982,"dateAdded":"2024-09-16"},{"title":"Conan, el destructor","year":1984,"dateAdded":"2024-09-16"},{"title":"Conspiración de silencio","year":1955,"dateAdded":"2026-01-03"},{"title":"Convoy","year":1978,"dateAdded":"2026-01-04"},{"title":"Corazones de hierro","year":1989,"dateAdded":"2024-09-16"},{"title":"Corazones indomables","year":1939,"dateAdded":"2026-03-13"},{"title":"Corea, Hora Cero","year":1952,"dateAdded":"2024-09-16"},{"title":"Cortina rasgada","year":1966,"dateAdded":"2024-09-16"},{"title":"Cowboy de medianoche","year":1969,"dateAdded":"2024-09-16"},{"title":"Creed. La leyenda de Rocky","year":2015,"dateAdded":"2024-09-16"},{"title":"Crimen perfecto","year":1954,"dateAdded":"2024-09-16"},{"title":"Cuando el destino nos alcance","year":1973,"dateAdded":"2024-09-16"},{"title":"Cuando hierve la sangre","year":1959,"dateAdded":"2024-09-16"},{"title":"Cuando ruge la marabunta","year":1954,"dateAdded":"2024-09-16"},{"title":"Cuestión de sangre","year":2021,"dateAdded":"2024-09-16"},{"title":"Cumbres borrascosas","year":1939,"dateAdded":"2026-03-01"},{"title":"Cómo robar un millón y...","year":1966,"dateAdded":"2026-01-03"},{"title":"David y Betsabé","year":1951,"dateAdded":"2024-09-16"},{"title":"De aquí a la eternidad","year":1953,"dateAdded":"2026-01-03"},{"title":"Defensa","year":1972,"dateAdded":"2024-09-16"},{"title":"Dentro del laberinto","year":1986,"dateAdded":"2024-09-16"},{"title":"Der Tiger (El tanque)","year":2025,"dateAdded":"2026-03-01"},{"title":"Desayuno con diamantes","year":1961,"dateAdded":"2026-01-04"},{"title":"Descalzos por el parque","year":1967,"dateAdded":"2026-01-03"},{"title":"Desde Rusia con amor","year":1963,"dateAdded":"2024-09-16"},{"title":"Diamantes en bruto","year":2019,"dateAdded":"2024-09-16"},{"title":"Diamantes para la eternidad","year":1971,"dateAdded":"2024-09-16"},{"title":"Dioses y generales","year":2003,"dateAdded":"2024-09-16"},{"title":"Dirty Dancing","year":1987,"dateAdded":"2024-09-16"},{"title":"Doctor Zhivago","year":1965,"dateAdded":"2024-09-16"},{"title":"Dos hombres y un destino","year":1969,"dateAdded":"2024-09-16"},{"title":"Duelo al sol","year":1946,"dateAdded":"2026-03-16"},{"title":"Duelo en el Atlántico","year":1957,"dateAdded":"2026-03-16"},{"title":"Dulce pájaro de juventud","year":1962,"dateAdded":"2026-03-15"},{"title":"Días sin huella","year":1945,"dateAdded":"2026-01-04"},{"title":"Easy Rider (Buscando mi destino)","year":1969,"dateAdded":"2024-09-16"},{"title":"El amo del mundo","year":1961,"dateAdded":"2026-01-03"},{"title":"El analfabeto","year":1961,"dateAdded":"2026-01-03"},{"title":"El apartamento","year":1960,"dateAdded":"2026-01-04"},{"title":"El baile de los malditos","year":1958,"dateAdded":"2026-03-16"},{"title":"El bolero de Raquel","year":1957,"dateAdded":"2024-09-16"},{"title":"El buscavidas","year":1961,"dateAdded":"2024-09-16"},{"title":"El cabo del terror","year":1962,"dateAdded":"2026-01-03"},{"title":"El cartero siempre llama dos veces","year":1981,"dateAdded":"2026-01-02"},{"title":"El caso de Thomas Crown","year":1968,"dateAdded":"2024-09-16"},{"title":"El castañazo","year":1977,"dateAdded":"2024-09-16"},{"title":"El cazador","year":1978,"dateAdded":"2024-09-16"},{"title":"El Cid","year":1961,"dateAdded":"2024-09-16"},{"title":"El clan de los irlandeses","year":1990,"dateAdded":"2024-09-16"},{"title":"El coloso en llamas","year":1974,"dateAdded":"2024-09-16"},{"title":"El corcel negro","year":1979,"dateAdded":"2024-09-16"},{"title":"El coronel Von Ryan","year":1965,"dateAdded":"2026-03-15"},{"title":"El demonio de las armas","year":1950,"dateAdded":"2026-03-15"},{"title":"El desafío (The Walk)","year":2015,"dateAdded":"2024-09-16"},{"title":"El Desafío De Las Águilas","year":1968,"dateAdded":"2024-09-16"},{"title":"El diablo a las cuatro","year":1961,"dateAdded":"2026-01-04"},{"title":"El diablo sobre ruedas","year":1971,"dateAdded":"2024-09-16"},{"title":"El Dorado","year":1966,"dateAdded":"2026-01-03"},{"title":"El duodécimo hombre","year":2017,"dateAdded":"2024-09-16"},{"title":"El día de mañana","year":2004,"dateAdded":"2024-09-16"},{"title":"El día más largo","year":1962,"dateAdded":"2026-03-16"},{"title":"El enigma se llama Juggernaut","year":1974,"dateAdded":"2024-09-16"},{"title":"El espejo roto","year":1980,"dateAdded":"2024-09-16"},{"title":"El Estrangulador De Boston","year":1968,"dateAdded":"2024-09-16"},{"title":"El exorcista","year":1973,"dateAdded":"2024-09-16"},{"title":"El faro","year":2019,"dateAdded":"2024-09-16"},{"title":"El final de la cuenta atrás","year":1980,"dateAdded":"2024-09-16"},{"title":"El fuera de la ley","year":1976,"dateAdded":"2024-09-16"},{"title":"El furor del dragón","year":1972,"dateAdded":"2024-09-16"},{"title":"El gatopardo","year":1963,"dateAdded":"2026-01-03"},{"title":"El general de la Rovere","year":1959,"dateAdded":"2026-03-16"},{"title":"El golpe","year":1973,"dateAdded":"2026-01-03"},{"title":"El graduado","year":1967,"dateAdded":"2024-09-16"},{"title":"El gran diluvio","year":2025,"dateAdded":"2026-01-02"},{"title":"El gran duelo","year":1971,"dateAdded":"2024-09-16"},{"title":"El guateque","year":1968,"dateAdded":"2026-02-14"},{"title":"El Halcón Y La Flecha","year":1950,"dateAdded":"2024-09-16"},{"title":"El hobbit: La batalla de los cinco ejércitos","year":2014,"dateAdded":"2024-09-16"},{"title":"El hobbit: La desolación de Smaug","year":2013,"dateAdded":"2024-09-16"},{"title":"El hombre de la pistola de oro","year":1974,"dateAdded":"2024-09-16"},{"title":"El hombre de Laramie","year":1955,"dateAdded":"2026-01-03"},{"title":"El hombre de las pistolas de oro","year":1959,"dateAdded":"2024-09-16"},{"title":"El Hombre De Mimbre","year":1973,"dateAdded":"2024-09-16"},{"title":"El hombre que mató a Liberty Valance","year":1962,"dateAdded":"2024-09-16"},{"title":"El hombre que pudo reinar","year":1975,"dateAdded":"2024-09-16"},{"title":"El hombre que sabía demasiado","year":1956,"dateAdded":"2024-09-16"},{"title":"El imperio contraataca","year":1980,"dateAdded":"2024-09-16"},{"title":"El incidente","year":2008,"dateAdded":"2024-09-16"},{"title":"El jinete pálido","year":1985,"dateAdded":"2024-09-16"},{"title":"El jovencito Frankenstein","year":1974,"dateAdded":"2024-09-16"},{"title":"El lado bueno de las cosas","year":2012,"dateAdded":"2024-09-16"},{"title":"El león en invierno","year":1968,"dateAdded":"2024-09-16"},{"title":"El mayor espectáculo del mundo","year":1952,"dateAdded":"2024-09-16"},{"title":"El mañana nunca muere","year":1997,"dateAdded":"2024-09-16"},{"title":"El mundo en sus manos","year":1952,"dateAdded":"2026-03-15"},{"title":"El mundo está loco, loco, loco","year":1963,"dateAdded":"2024-09-16"},{"title":"El mundo nunca es suficiente","year":1999,"dateAdded":"2024-09-16"},{"title":"El mundo perdido: Jurassic Park","year":1997,"dateAdded":"2024-09-16"},{"title":"El padrino","year":1972,"dateAdded":"2024-09-16"},{"title":"El padrino. Parte II","year":1974,"dateAdded":"2024-09-16"},{"title":"El padrino. Parte III","year":1990,"dateAdded":"2024-09-16"},{"title":"El planeta de los simios","year":1968,"dateAdded":"2024-09-16"},{"title":"El precio del poder","year":1983,"dateAdded":"2024-09-16"},{"title":"El primer gran asalto al tren","year":1978,"dateAdded":"2024-09-16"},{"title":"El Proyecto Adam","year":2022,"dateAdded":"2024-09-16"},{"title":"El puente","year":1959,"dateAdded":"2024-09-16"},{"title":"El puente de Remagen","year":1969,"dateAdded":"2024-09-16"},{"title":"El puente sobre el río Kwai","year":1957,"dateAdded":"2024-09-16"},{"title":"El rapto de Bunny Lake","year":1965,"dateAdded":"2024-09-16"},{"title":"El resplandor","year":1980,"dateAdded":"2024-09-16"},{"title":"El retorno del Jedi","year":1983,"dateAdded":"2024-09-16"},{"title":"El rey del juego","year":1965,"dateAdded":"2024-09-16"},{"title":"el rio","year":null,"dateAdded":"2026-01-03"},{"title":"El salario del miedo","year":1953,"dateAdded":"2026-01-04"},{"title":"El secreto de los incas","year":1954,"dateAdded":"2024-09-16"},{"title":"El secreto de Santa Vittoria","year":1970,"dateAdded":"2026-03-15"},{"title":"El señor de los anillos: El retorno del rey","year":2003,"dateAdded":"2024-09-16"},{"title":"El señor de los anillos: La comunidad del anillo","year":2001,"dateAdded":"2024-09-16"},{"title":"El señor de los anillos: Las dos torres","year":2002,"dateAdded":"2024-09-16"},{"title":"El submarino (Das Boot)","year":1981,"dateAdded":"2024-09-16"},{"title":"El séptimo amanecer","year":1964,"dateAdded":"2024-09-16"},{"title":"El Síndrome De China","year":1979,"dateAdded":"2024-09-16"},{"title":"El tiempo en sus manos","year":1960,"dateAdded":"2026-01-03"},{"title":"El tormento y el éxtasis","year":1965,"dateAdded":"2024-09-16"},{"title":"El tren","year":1964,"dateAdded":"2024-09-16"},{"title":"El valle de la furia","year":1980,"dateAdded":"2024-09-16"},{"title":"El valle de la violencia","year":1965,"dateAdded":"2026-01-04"},{"title":"El valle del fugitivo","year":1969,"dateAdded":"2026-01-31"},{"title":"El viento y el león","year":1975,"dateAdded":"2024-09-16"},{"title":"El Yangtsé en llamas","year":1966,"dateAdded":"2024-09-16"},{"title":"El zorro de los océanos","year":1955,"dateAdded":"2026-01-31"},{"title":"El Álamo","year":1960,"dateAdded":"2024-09-16"},{"title":"El árbol del ahorcado","year":1959,"dateAdded":"2024-09-16"},{"title":"El último atardecer","year":1961,"dateAdded":"2024-09-16"},{"title":"El último hombre... vivo","year":1971,"dateAdded":"2026-01-02"},{"title":"El último magnate","year":1976,"dateAdded":"2024-09-16"},{"title":"El último samurái","year":2003,"dateAdded":"2024-09-16"},{"title":"En bandeja de plata","year":1966,"dateAdded":"2024-09-16"},{"title":"En busca del arca perdida","year":1981,"dateAdded":"2024-09-16"},{"title":"En el calor de la noche","year":1967,"dateAdded":"2024-09-16"},{"title":"En el ojo de la tormenta","year":2014,"dateAdded":"2024-09-16"},{"title":"Encadenados","year":1946,"dateAdded":"2026-01-04"},{"title":"Encuentro en la noche","year":1952,"dateAdded":"2026-03-16"},{"title":"Encuentros en la tercera fase","year":1977,"dateAdded":"2024-09-16"},{"title":"Escalofrío en la noche","year":1971,"dateAdded":"2026-01-03"},{"title":"Escarlata y negro","year":1983,"dateAdded":"2024-09-16"},{"title":"Escrito en el cielo","year":1954,"dateAdded":"2026-03-16"},{"title":"Esfera","year":1998,"dateAdded":"2024-09-16"},{"title":"Espartaco","year":1960,"dateAdded":"2024-09-16"},{"title":"Evasión o victoria","year":1981,"dateAdded":"2024-09-16"},{"title":"Extraños en un tren","year":1951,"dateAdded":"2026-01-04"},{"title":"F1 la película","year":2025,"dateAdded":"2026-02-18"},{"title":"Fall","year":null,"dateAdded":"2026-01-03"},{"title":"Fat City, ciudad dorada","year":1972,"dateAdded":"2026-03-15"},{"title":"Fort Apache","year":1948,"dateAdded":"2026-03-15"},{"title":"French Connection II","year":1975,"dateAdded":"2026-02-21"},{"title":"French Connection, contra el imperio de la droga","year":1971,"dateAdded":"2026-02-21"},{"title":"Frenesí","year":1972,"dateAdded":"2024-09-16"},{"title":"Fuga de Alcatraz","year":1979,"dateAdded":"2026-02-21"},{"title":"Fuga de noche","year":1982,"dateAdded":"2024-09-16"},{"title":"Furia Oriental (Fist of Fury)","year":1972,"dateAdded":"2024-09-16"},{"title":"Genghis Khan","year":1965,"dateAdded":"2024-09-16"},{"title":"Gente corriente","year":1980,"dateAdded":"2026-01-04"},{"title":"Gettysburg","year":1993,"dateAdded":"2024-09-16"},{"title":"Ghandi","year":null,"dateAdded":"2026-01-03"},{"title":"Gigi","year":1958,"dateAdded":"2026-01-04"},{"title":"Gilda","year":1946,"dateAdded":"2026-03-16"},{"title":"GoldenEye","year":1995,"dateAdded":"2024-09-16"},{"title":"Gran Torino","year":2008,"dateAdded":"2024-09-16"},{"title":"Green Book","year":2018,"dateAdded":"2024-09-16"},{"title":"Grupo salvaje","year":1969,"dateAdded":"2024-09-16"},{"title":"Guapa, ardiente y peligrosa","year":1968,"dateAdded":"2026-03-14"},{"title":"Guerra y paz","year":1956,"dateAdded":"2024-09-16"},{"title":"Hace un millón de años","year":1966,"dateAdded":"2026-02-18"},{"title":"Hampa Dorada","year":1967,"dateAdded":"2026-01-03"},{"title":"Harry el ejecutor","year":1976,"dateAdded":"2024-09-16"},{"title":"Harry el fuerte","year":1973,"dateAdded":"2024-09-16"},{"title":"Harry el sucio","year":1971,"dateAdded":"2024-09-16"},{"title":"Hasta el último hombre","year":2016,"dateAdded":"2024-09-16"},{"title":"Hasta que llegó su hora","year":1968,"dateAdded":"2024-09-16"},{"title":"Hindenburg","year":1975,"dateAdded":"2024-09-16"},{"title":"Hombre","year":1967,"dateAdded":"2026-01-03"},{"title":"Horizontes de grandeza","year":1958,"dateAdded":"2026-03-15"},{"title":"Huida del planeta de los simios","year":1971,"dateAdded":"2024-09-16"},{"title":"Imitación a la vida","year":1959,"dateAdded":"2026-03-16"},{"title":"Impacto súbito","year":1983,"dateAdded":"2024-09-16"},{"title":"Indiana Jones y el reino de la calavera de cristal","year":2008,"dateAdded":"2024-09-16"},{"title":"Indiana Jones y el templo maldito","year":1984,"dateAdded":"2024-09-16"},{"title":"Indiana Jones y la última cruzada","year":1989,"dateAdded":"2024-09-16"},{"title":"Infierno de cobardes","year":1973,"dateAdded":"2024-09-16"},{"title":"Interstellar","year":2014,"dateAdded":"2024-09-16"},{"title":"Ip Man","year":2008,"dateAdded":"2024-09-16"},{"title":"Ip Man 2","year":2010,"dateAdded":"2024-09-16"},{"title":"Ip Man 3","year":2015,"dateAdded":"2024-09-16"},{"title":"Ip Man: Kung Fu Master","year":2019,"dateAdded":"2024-09-16"},{"title":"Ip Man: La lucha final","year":2013,"dateAdded":"2024-09-16"},{"title":"Jackie Brown","year":1997,"dateAdded":"2024-09-16"},{"title":"James Bond contra Goldfinger","year":1964,"dateAdded":"2024-09-16"},{"title":"John Rambo","year":2008,"dateAdded":"2024-09-16"},{"title":"Juana de Arco","year":1999,"dateAdded":"2024-09-16"},{"title":"Juegos de guerra","year":1983,"dateAdded":"2024-09-16"},{"title":"Jungla de cristal","year":1988,"dateAdded":"2024-09-16"},{"title":"Jungla de cristal: la venganza","year":1995,"dateAdded":"2024-09-16"},{"title":"Junior Bonner, rey del rodeo","year":1972,"dateAdded":"2024-09-16"},{"title":"Jurassic Park (Parque Jurásico)","year":1993,"dateAdded":"2024-09-16"},{"title":"Jurassic Park III (Parque Jurásico III)","year":2001,"dateAdded":"2024-09-16"},{"title":"Jurassic World: El renacer","year":2025,"dateAdded":"2026-02-21"},{"title":"Kartum","year":1966,"dateAdded":"2024-09-16"},{"title":"Krakatoa: Al Este de Java","year":1968,"dateAdded":"2024-09-16"},{"title":"Kramer contra Kramer","year":1979,"dateAdded":"2024-09-16"},{"title":"La amenaza de Andrómeda","year":1971,"dateAdded":"2024-09-16"},{"title":"La aventura del Poseidón","year":1972,"dateAdded":"2024-09-16"},{"title":"La barrera invisible","year":1947,"dateAdded":"2026-01-04"},{"title":"La batalla de Anzio","year":1968,"dateAdded":"2026-01-04"},{"title":"La batalla de Inglaterra","year":1969,"dateAdded":"2026-01-02"},{"title":"La batalla de las Ardenas","year":1965,"dateAdded":"2026-03-16"},{"title":"La batalla de Midway","year":1942,"dateAdded":"2024-09-16"},{"title":"La batalla de Midway","year":1976,"dateAdded":"2024-09-16"},{"title":"La batalla por Sebastopol","year":2015,"dateAdded":"2024-09-16"},{"title":"La bestia de la guerra","year":1988,"dateAdded":"2024-09-16"},{"title":"La Biblia... en su principio","year":1966,"dateAdded":"2024-09-16"},{"title":"La brigada de los condenados","year":1969,"dateAdded":"2026-03-14"},{"title":"La Carrera Del Siglo","year":1965,"dateAdded":"2024-09-16"},{"title":"La caída del Imperio Romano","year":1964,"dateAdded":"2024-09-16"},{"title":"La chaqueta metálica","year":1987,"dateAdded":"2024-09-16"},{"title":"La colina de la hamburguesa","year":1987,"dateAdded":"2024-09-16"},{"title":"La condesa de Hong Kong","year":1967,"dateAdded":"2026-01-02"},{"title":"La conquista del Oeste","year":1962,"dateAdded":"2024-09-16"},{"title":"La conquista del planeta de los simios","year":1973,"dateAdded":"2024-09-16"},{"title":"La conversación","year":1974,"dateAdded":"2024-09-16"},{"title":"La cosa (El enigma de otro mundo)","year":1982,"dateAdded":"2024-09-16"},{"title":"La costa de los mosquitos","year":1986,"dateAdded":"2024-09-17"},{"title":"La costilla de Adán","year":1949,"dateAdded":"2026-01-31"},{"title":"La cruz de hierro","year":1977,"dateAdded":"2024-09-16"},{"title":"La delgada línea roja","year":1998,"dateAdded":"2024-09-16"},{"title":"La espía que me amó","year":1977,"dateAdded":"2024-09-16"},{"title":"La evasión","year":1960,"dateAdded":"2026-03-16"},{"title":"La extraña pareja","year":1968,"dateAdded":"2026-01-03"},{"title":"La frontera","year":1982,"dateAdded":"2024-09-16"},{"title":"La fuerza del cariño","year":1983,"dateAdded":"2026-01-04"},{"title":"La gran evasión","year":1963,"dateAdded":"2024-09-16"},{"title":"La guerra de las galaxias","year":1977,"dateAdded":"2024-09-16"},{"title":"La guerra de las galaxias. Episodio I: La amenaza fantasma","year":1999,"dateAdded":"2024-09-16"},{"title":"La guerra de las galaxias. Episodio II: El ataque de los clones","year":2002,"dateAdded":"2024-09-16"},{"title":"La guerra de las galaxias. Episodio III: La venganza de los Sith","year":2005,"dateAdded":"2024-09-16"},{"title":"La guerra de Murphy","year":1971,"dateAdded":"2026-03-16"},{"title":"La historia más grande jamás contada","year":1965,"dateAdded":"2024-09-16"},{"title":"La hora 25","year":1967,"dateAdded":"2026-01-02"},{"title":"La huida","year":1972,"dateAdded":"2024-09-16"},{"title":"La Jauría Humana","year":1966,"dateAdded":"2024-09-16"},{"title":"La jungla 2: Alerta roja","year":1990,"dateAdded":"2024-09-16"},{"title":"La jungla 4.0","year":2007,"dateAdded":"2024-09-16"},{"title":"La ley de los fuertes","year":1956,"dateAdded":"2024-09-16"},{"title":"La ley del silencio","year":1954,"dateAdded":"2026-01-04"},{"title":"La leyenda del indomable","year":1967,"dateAdded":"2024-09-16"},{"title":"La lista de Schindler","year":1993,"dateAdded":"2024-09-16"},{"title":"La lista negra","year":1988,"dateAdded":"2024-09-16"},{"title":"La misión","year":1986,"dateAdded":"2024-09-16"},{"title":"La muerte tenía un precio","year":1965,"dateAdded":"2024-09-16"},{"title":"La noche de los generales","year":1967,"dateAdded":"2024-09-16"},{"title":"La noche del cazador","year":1955,"dateAdded":"2024-09-16"},{"title":"La noche más oscura","year":2012,"dateAdded":"2024-09-16"},{"title":"La noche se mueve","year":1975,"dateAdded":"2026-03-01"},{"title":"La pasión de Cristo","year":2004,"dateAdded":"2024-09-16"},{"title":"La patrulla","year":1978,"dateAdded":"2024-09-16"},{"title":"La pradera sin ley","year":1955,"dateAdded":"2024-09-16"},{"title":"La princesa prometida","year":1987,"dateAdded":"2024-09-16"},{"title":"La rebelión de los simios","year":1972,"dateAdded":"2024-09-16"},{"title":"La semilla del diablo","year":1968,"dateAdded":"2024-09-16"},{"title":"La Senda De Los Elefantes","year":1954,"dateAdded":"2024-09-16"},{"title":"La señora Miniver","year":1942,"dateAdded":"2026-01-04"},{"title":"La sociedad de la nieve","year":2023,"dateAdded":"2026-01-03"},{"title":"La soga","year":1948,"dateAdded":"2024-09-16"},{"title":"La sombra de la sospecha","year":2006,"dateAdded":"2026-03-16"},{"title":"La sombra de un gigante","year":1966,"dateAdded":"2024-09-16"},{"title":"La tentación vive arriba","year":1955,"dateAdded":"2024-09-16"},{"title":"La teoría del todo","year":2014,"dateAdded":"2024-09-16"},{"title":"La tragedia de la Bounty","year":1935,"dateAdded":"2026-01-04"},{"title":"La túnica sagrada","year":1953,"dateAdded":"2024-09-16"},{"title":"La venganza de Ulzana","year":1972,"dateAdded":"2026-01-03"},{"title":"La ventana indiscreta","year":1954,"dateAdded":"2024-09-16"},{"title":"La vida de Brian","year":1979,"dateAdded":"2024-09-16"},{"title":"La vida de Pi","year":2012,"dateAdded":"2024-09-16"},{"title":"La vida es bella","year":1997,"dateAdded":"2024-09-16"},{"title":"La vida privada de Sherlock Holmes","year":1970,"dateAdded":"2026-01-04"},{"title":"La vuelta al mundo en 80 días","year":1956,"dateAdded":"2024-09-16"},{"title":"La última aventura","year":null,"dateAdded":"2026-03-13"},{"title":"La última aventura 2","year":null,"dateAdded":"2026-03-13"},{"title":"La última fortaleza","year":2001,"dateAdded":"2026-01-04"},{"title":"La última noche del Titanic","year":1958,"dateAdded":"2026-01-03"},{"title":"Las aventuras de Jeremiah Johnson","year":1972,"dateAdded":"2024-09-16"},{"title":"Las ratas del desierto","year":1953,"dateAdded":"2026-03-16"},{"title":"Las zapatillas rojas","year":1948,"dateAdded":"2026-03-16"},{"title":"Lawrence de Arabia","year":1962,"dateAdded":"2024-09-16"},{"title":"Licencia para matar","year":1989,"dateAdded":"2024-09-16"},{"title":"Licencia para matar","year":1975,"dateAdded":"2024-09-16"},{"title":"Lincoln","year":2012,"dateAdded":"2026-02-08"},{"title":"Lo que el viento se llevó","year":1939,"dateAdded":"2024-09-16"},{"title":"Lo que la verdad esconde","year":2000,"dateAdded":"2024-09-16"},{"title":"Lobos marinos","year":1980,"dateAdded":"2026-01-02"},{"title":"Los 28 hombres de Panfilov","year":2016,"dateAdded":"2026-01-17"},{"title":"Los aristogatos","year":1970,"dateAdded":"2026-01-03"},{"title":"Los cañones de Navarone","year":1961,"dateAdded":"2026-03-16"},{"title":"Los Diez Mandamientos","year":1956,"dateAdded":"2024-09-16"},{"title":"Los héroes de Telemark","year":1965,"dateAdded":"2024-09-16"},{"title":"Los implacables","year":1955,"dateAdded":"2026-03-15"},{"title":"Los Indestructibles","year":1969,"dateAdded":"2026-01-03"},{"title":"Los intocables de Eliot Ness","year":1987,"dateAdded":"2024-09-16"},{"title":"Los jinetes del Apocalipsis","year":2009,"dateAdded":"2026-03-13"},{"title":"Los mejores años de nuestra vida","year":1946,"dateAdded":"2026-01-04"},{"title":"Los pasajeros del tiempo","year":1979,"dateAdded":"2024-09-16"},{"title":"Los profesionales","year":1966,"dateAdded":"2024-09-16"},{"title":"Los siete magníficos","year":1960,"dateAdded":"2024-09-16"},{"title":"Los tres días del Cóndor","year":1975,"dateAdded":"2024-09-16"},{"title":"Los valientes andan solos","year":1962,"dateAdded":"2024-09-16"},{"title":"Los Vikingos","year":1958,"dateAdded":"2024-09-16"},{"title":"Los violentos de Kelly","year":1970,"dateAdded":"2024-09-16"},{"title":"Límite vertical","year":2000,"dateAdded":"2024-09-16"},{"title":"Límite: 48 horas","year":1982,"dateAdded":"2024-09-16"},{"title":"MacArthur, el general rebelde","year":1977,"dateAdded":"2024-09-16"},{"title":"Mad Max 2: El guerrero de la carretera","year":1981,"dateAdded":"2024-09-16"},{"title":"Mad Max 3: Más allá de la cúpula del trueno","year":1985,"dateAdded":"2024-09-16"},{"title":"Mad Max: Salvajes de la autopista","year":1979,"dateAdded":"2024-09-16"},{"title":"Marathon Man","year":1976,"dateAdded":"2024-09-16"},{"title":"Marcado por el odio","year":1956,"dateAdded":"2026-01-02"},{"title":"Marnie, la ladrona","year":1964,"dateAdded":"2024-09-16"},{"title":"Marty","year":1955,"dateAdded":"2026-01-04"},{"title":"Mary Poppins","year":1964,"dateAdded":"2026-01-02"},{"title":"Master and commander: Al otro lado del mundo","year":2003,"dateAdded":"2024-09-16"},{"title":"Matar a un ruiseñor","year":1962,"dateAdded":"2024-09-16"},{"title":"Melodía de seducción","year":1989,"dateAdded":"2024-09-16"},{"title":"Memories of Murder (Crónica de un asesino en serie)","year":2003,"dateAdded":"2024-09-16"},{"title":"Meteoro","year":1979,"dateAdded":"2024-09-16"},{"title":"Million Dollar Baby","year":2004,"dateAdded":"2024-09-16"},{"title":"Misión imposible","year":1996,"dateAdded":"2024-09-16"},{"title":"Misión imposible 2","year":2000,"dateAdded":"2024-09-16"},{"title":"Misión imposible 3","year":2006,"dateAdded":"2024-09-16"},{"title":"Misión imposible: Fallout","year":2018,"dateAdded":"2024-09-16"},{"title":"Misión imposible: Nación secreta","year":2015,"dateAdded":"2024-09-16"},{"title":"Misión imposible: Protocolo fantasma","year":2011,"dateAdded":"2024-09-16"},{"title":"Misión: Imposible - Sentencia final","year":2025,"dateAdded":"2026-02-18"},{"title":"Misión: Imposible - Sentencia mortal parte uno","year":2023,"dateAdded":"2024-09-16"},{"title":"Missouri","year":1976,"dateAdded":"2024-09-16"},{"title":"Montaña rusa","year":1977,"dateAdded":"2024-09-16"},{"title":"Moonraker","year":1979,"dateAdded":"2024-09-16"},{"title":"Morituri","year":1965,"dateAdded":"2024-09-16"},{"title":"Muere otro día","year":2002,"dateAdded":"2024-09-16"},{"title":"Mula","year":2018,"dateAdded":"2024-09-16"},{"title":"Munich","year":2005,"dateAdded":"2024-09-16"},{"title":"My Fair Lady (Mi bella dama)","year":1964,"dateAdded":"2026-01-03"},{"title":"Mystic River","year":2003,"dateAdded":"2024-09-16"},{"title":"Network, un mundo implacable","year":1976,"dateAdded":"2024-09-16"},{"title":"Nevada Smith","year":1966,"dateAdded":"2024-09-16"},{"title":"Niágara","year":1953,"dateAdded":"2024-09-16"},{"title":"Nunca digas nunca jamás","year":1983,"dateAdded":"2026-01-03"},{"title":"Núremberg","year":2025,"dateAdded":"2026-03-02"},{"title":"Octopussy","year":1983,"dateAdded":"2024-09-16"},{"title":"Odessa","year":1974,"dateAdded":"2024-09-16"},{"title":"Oficial y Caballero","year":1982,"dateAdded":"2024-09-16"},{"title":"Okja","year":2017,"dateAdded":"2024-09-16"},{"title":"Operación Dragón","year":1973,"dateAdded":"2024-09-16"},{"title":"Operación Trueno","year":1965,"dateAdded":"2024-09-16"},{"title":"Oppenheimer","year":2023,"dateAdded":"2024-09-16"},{"title":"Orca, la ballena asesina","year":1977,"dateAdded":"2026-01-04"},{"title":"Orgullo de raza","year":1955,"dateAdded":"2026-03-13"},{"title":"Pacto de silencio","year":1949,"dateAdded":"2026-01-31"},{"title":"Panorama para matar","year":1985,"dateAdded":"2024-09-16"},{"title":"Papillon","year":1973,"dateAdded":"2026-01-04"},{"title":"Parásitos","year":2019,"dateAdded":"2024-09-16"},{"title":"Pat Garrett y Billy el Niño","year":1973,"dateAdded":"2026-03-15"},{"title":"Patton","year":1970,"dateAdded":"2024-09-16"},{"title":"Pelham 1, 2, 3","year":1974,"dateAdded":"2024-09-16"},{"title":"Península","year":2020,"dateAdded":"2024-09-16"},{"title":"Perdición","year":1944,"dateAdded":"2024-09-16"},{"title":"Perros de paja","year":1971,"dateAdded":"2024-09-16"},{"title":"Piel de serpiente","year":1960,"dateAdded":"2024-09-16"},{"title":"Plan de escape 3","year":2019,"dateAdded":"2024-09-16"},{"title":"Platoon","year":1986,"dateAdded":"2024-09-16"},{"title":"Poncio Pilatos","year":1962,"dateAdded":"2026-01-03"},{"title":"Por el valle de las sombras","year":1944,"dateAdded":"2026-03-16"},{"title":"Por un puñado de dólares","year":1964,"dateAdded":"2024-09-16"},{"title":"Primera victoria","year":1965,"dateAdded":"2024-09-16"},{"title":"Prometheus","year":2012,"dateAdded":"2024-09-16"},{"title":"Psicosis","year":1960,"dateAdded":"2024-09-16"},{"title":"Psicosis II: El regreso de Norman","year":1983,"dateAdded":"2024-09-16"},{"title":"Psicosis III","year":1986,"dateAdded":"2024-09-16"},{"title":"Psicosis IV: El comienzo","year":1990,"dateAdded":"2024-09-16"},{"title":"Punto límite: Cero","year":1971,"dateAdded":"2024-09-16"},{"title":"Pánico en el estadio","year":1976,"dateAdded":"2024-09-16"},{"title":"Quantum of Solace","year":2008,"dateAdded":"2024-09-16"},{"title":"Que viene Valdez","year":1971,"dateAdded":"2024-09-16"},{"title":"Queimada","year":1969,"dateAdded":"2026-03-15"},{"title":"Quo Vadis","year":1951,"dateAdded":"2024-09-16"},{"title":"Rain Man","year":1988,"dateAdded":"2024-09-16"},{"title":"Rambo III","year":1988,"dateAdded":"2024-09-16"},{"title":"Rambo: Acorralado Parte II","year":1985,"dateAdded":"2024-09-16"},{"title":"Rebeca","year":1940,"dateAdded":"2026-01-04"},{"title":"Rebelión a bordo","year":1962,"dateAdded":"2024-09-16"},{"title":"Regreso al futuro","year":1985,"dateAdded":"2024-09-16"},{"title":"Regreso al futuro: Parte II","year":1989,"dateAdded":"2024-09-16"},{"title":"Regreso al futuro: Parte III","year":1990,"dateAdded":"2024-09-16"},{"title":"Regreso al planeta de los simios","year":1970,"dateAdded":"2024-09-16"},{"title":"Regreso del infierno","year":1955,"dateAdded":"2024-09-16"},{"title":"Rescate al amanecer","year":2006,"dateAdded":"2024-09-16"},{"title":"Retorno al pasado","year":1947,"dateAdded":"2024-09-16"},{"title":"Revenge (Venganza)","year":1990,"dateAdded":"2026-03-13"},{"title":"Rey de reyes","year":1961,"dateAdded":"2024-09-16"},{"title":"Road House (De profesión: duro)","year":2024,"dateAdded":"2026-01-03"},{"title":"Rocky","year":1976,"dateAdded":"2024-09-16"},{"title":"Rocky Balboa","year":2006,"dateAdded":"2024-09-16"},{"title":"Rocky II","year":1979,"dateAdded":"2024-09-16"},{"title":"Rocky III","year":1982,"dateAdded":"2024-09-16"},{"title":"Rocky IV","year":1985,"dateAdded":"2024-09-16"},{"title":"Rocky V","year":1990,"dateAdded":"2024-09-16"},{"title":"Rollerball","year":1975,"dateAdded":"2026-02-14"},{"title":"Rommel, el zorro del desierto","year":1951,"dateAdded":"2024-09-16"},{"title":"Río Bravo","year":1959,"dateAdded":"2024-09-16"},{"title":"Río sin retorno","year":1954,"dateAdded":"2024-09-16"},{"title":"Salomón y la reina de Saba","year":1959,"dateAdded":"2024-09-16"},{"title":"Salvar al soldado Ryan","year":1998,"dateAdded":"2024-09-16"},{"title":"San Andrés","year":2015,"dateAdded":"2024-09-16"},{"title":"Sansón y Dalila","year":1949,"dateAdded":"2024-09-16"},{"title":"Secreta invasión","year":1964,"dateAdded":"2024-09-16"},{"title":"Sed de mal","year":1958,"dateAdded":"2024-09-16"},{"title":"Senderos de gloria","year":1957,"dateAdded":"2024-09-16"},{"title":"Serpico","year":1973,"dateAdded":"2024-09-16"},{"title":"Siguiendo mi camino","year":1944,"dateAdded":"2026-01-04"},{"title":"Silverado","year":1985,"dateAdded":"2024-09-16"},{"title":"Sin novedad en el frente","year":2022,"dateAdded":"2026-02-08"},{"title":"Sin remisión","year":1950,"dateAdded":"2026-03-16"},{"title":"Sin tiempo para morir","year":2021,"dateAdded":"2024-09-16"},{"title":"Sinuhé, el egipcio","year":1954,"dateAdded":"2024-09-16"},{"title":"Sissi emperatriz","year":1956,"dateAdded":"2026-03-13"},{"title":"Skyfall","year":2012,"dateAdded":"2024-09-16"},{"title":"Sol rojo","year":1971,"dateAdded":"2024-09-16"},{"title":"Sola en la oscuridad","year":1967,"dateAdded":"2026-03-01"},{"title":"Solo ante el peligro","year":1952,"dateAdded":"2024-09-16"},{"title":"Sonrisas y lágrimas","year":1965,"dateAdded":"2026-01-04"},{"title":"Sospecha","year":1941,"dateAdded":"2026-03-15"},{"title":"Sospechosos habituales","year":1995,"dateAdded":"2024-09-16"},{"title":"Spectre","year":2015,"dateAdded":"2026-01-03"},{"title":"Stand by Me","year":1986,"dateAdded":"2026-01-03"},{"title":"Su juego favorito","year":1964,"dateAdded":"2026-01-04"},{"title":"Supergolpe en Manhattan","year":1971,"dateAdded":"2026-03-16"},{"title":"Sólo para sus ojos","year":1981,"dateAdded":"2024-09-16"},{"title":"Sólo se vive dos veces","year":1967,"dateAdded":"2024-09-16"},{"title":"Tarde de perros","year":1975,"dateAdded":"2024-09-16"},{"title":"Tarántula","year":1955,"dateAdded":"2026-01-04"},{"title":"Taxi Driver","year":1976,"dateAdded":"2024-09-16"},{"title":"Terremoto","year":1974,"dateAdded":"2024-09-16"},{"title":"Testigo de cargo","year":1957,"dateAdded":"2024-09-16"},{"title":"Testigo silencioso","year":1978,"dateAdded":"2024-09-16"},{"title":"The Thing","year":1982,"dateAdded":"2026-01-03"},{"title":"The Occupant","year":2025,"dateAdded":"2026-03-16"},{"title":"THX 1138","year":1971,"dateAdded":"2026-01-02"},{"title":"Tiburón","year":1975,"dateAdded":"2024-09-16"},{"title":"Tiburón 2","year":1978,"dateAdded":"2024-09-16"},{"title":"Tiburón 3","year":1983,"dateAdded":"2024-09-16"},{"title":"Tiburón 4: La venganza","year":1987,"dateAdded":"2024-09-16"},{"title":"Tiempo de amar, tiempo de morir","year":1958,"dateAdded":"2026-03-13"},{"title":"Tierra de faraones","year":1955,"dateAdded":"2026-03-01"},{"title":"Todos los hombres del presidente","year":1976,"dateAdded":"2024-09-16"},{"title":"Tom Jones","year":1963,"dateAdded":"2026-01-04"},{"title":"Top Gun: Ídolos del aire","year":1986,"dateAdded":"2024-09-16"},{"title":"Topaz","year":1969,"dateAdded":"2024-09-16"},{"title":"Tora! Tora! Tora!","year":1970,"dateAdded":"2024-09-16"},{"title":"Toro salvaje","year":1980,"dateAdded":"2026-01-03"},{"title":"Torpedo","year":1958,"dateAdded":"2026-03-16"},{"title":"Traffic","year":2000,"dateAdded":"2024-09-16"},{"title":"Traición sin límites","year":1987,"dateAdded":"2024-09-16"},{"title":"Train to Busan","year":2016,"dateAdded":"2024-09-16"},{"title":"Twister","year":1996,"dateAdded":"2024-09-16"},{"title":"Un americano en París","year":1951,"dateAdded":"2026-01-31"},{"title":"Un botín de 500.000 dólares","year":1974,"dateAdded":"2024-09-16"},{"title":"Un Diamante Al Rojo Vivo","year":1972,"dateAdded":"2026-01-31"},{"title":"Un día de furia","year":1993,"dateAdded":"2024-09-16"},{"title":"Un hombre llamado Caballo","year":1970,"dateAdded":"2024-09-16"},{"title":"Un pez llamado Wanda","year":1988,"dateAdded":"2024-09-16"},{"title":"Un Plan Sencillo Sam Raimi","year":1998,"dateAdded":"2026-01-03"},{"title":"Un pueblo llamado Dante's Peak","year":1997,"dateAdded":"2026-01-03"},{"title":"Un puente lejano","year":1977,"dateAdded":"2024-09-16"},{"title":"Una cara con ángel","year":1957,"dateAdded":"2024-09-16"},{"title":"Una tumba al amanecer","year":1967,"dateAdded":"2024-09-16"},{"title":"United 93","year":2006,"dateAdded":"2024-09-16"},{"title":"Uno de los nuestros","year":1990,"dateAdded":"2024-09-16"},{"title":"Vaiana","year":2016,"dateAdded":"2024-09-16"},{"title":"Valor de ley","year":1969,"dateAdded":"2026-03-15"},{"title":"Valor de ley","year":2010,"dateAdded":"2026-03-16"},{"title":"Vera Cruz","year":1954,"dateAdded":"2024-09-16"},{"title":"Verano del 42","year":1971,"dateAdded":"2026-01-03"},{"title":"Vestida para matar","year":1980,"dateAdded":"2024-09-16"},{"title":"Viaje al centro de la Tierra","year":1959,"dateAdded":"2024-09-16"},{"title":"Viaje alucinante","year":1966,"dateAdded":"2024-09-16"},{"title":"Vidas pasadas","year":2023,"dateAdded":"2026-03-13"},{"title":"Virus","year":1999,"dateAdded":"2024-09-16"},{"title":"Vive y deja morir","year":1973,"dateAdded":"2024-09-16"},{"title":"Vértigo","year":1958,"dateAdded":"2024-09-16"},{"title":"West Side Story (Amor sin barreras)","year":1961,"dateAdded":"2026-01-04"},{"title":"Willow","year":1988,"dateAdded":"2024-09-16"},{"title":"Winchester '73","year":1967,"dateAdded":"2026-03-15"},{"title":"Winchester 73","year":1950,"dateAdded":"2026-03-16"},{"title":"Wind River","year":2017,"dateAdded":"2024-09-16"},{"title":"Zorba el griego","year":1964,"dateAdded":"2026-01-02"},{"title":"Zulú","year":1964,"dateAdded":"2024-09-16"},{"title":"¡Qué bello es vivir!","year":1946,"dateAdded":"2026-01-03"},{"title":"¡Viva Zapata!","year":1952,"dateAdded":"2026-01-02"},{"title":"¿Qué ocurrió entre mi padre y tu madre?","year":1972,"dateAdded":"2026-03-14"},{"title":"¿Teléfono rojo? Volamos hacia Moscú","year":1964,"dateAdded":"2024-09-16"},{"title":"¿Vencedores o vencidos? (El juicio de Núremberg)","year":1961,"dateAdded":"2026-01-03"},{"title":"Érase una vez en América","year":1984,"dateAdded":"2024-09-16"},{"title":"Éxodo","year":1960,"dateAdded":"2024-09-16"}];
+
+// Filter out garbage entries
+const MOVIES = RAW_MOVIES.filter(m => {
+  if (!m.title || m.title.length < 2) return false;
+  // Filter obvious non-movie entries (codes/hashes)
+  if (/^[A-Z0-9]{8,}$/.test(m.title) || /\d{4}[A-Z]+\d/.test(m.title)) return false;
+  if (m.title.startsWith('J3ZU') || m.title.startsWith('TH0R') || m.title.startsWith('PPPP')) return false;
+  return true;
+});
+
+// State
+let state = {
+  search: '',
+  sort: 'title-asc',
+  group: 'none',
+  view: 'table',
+  decade: null,
+};
+
+// Helpers
+function getDecade(year) {
+  if (!year) return null;
+  return Math.floor(year / 10) * 10;
+}
+
+function decadeClass(year) {
+  if (!year) return 'dunk';
+  const d = getDecade(year);
+  const map = {1930:'d30',1940:'d40',1950:'d50',1960:'d60',1970:'d70',1980:'d80',1990:'d90',2000:'d00',2010:'d10',2020:'d20'};
+  return map[d] || 'dunk';
+}
+
+function decadeLabel(year) {
+  if (!year) return 'S/A';
+  return `${getDecade(year)}s`;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('-');
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${months[parseInt(parts[1])-1]} ${parts[0]}`;
+}
+
+function normalizeStr(s) {
+  return s.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^(el |la |los |las |un |una |unos |unas |the |a |an )/i, '');
+}
+
+function highlight(text, query) {
+  if (!query) return text;
+  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(regex, '<span class="highlight">$1</span>');
+}
+
+// Filter + Sort
+function getFiltered() {
+  let list = [...MOVIES];
+
+  if (state.search) {
+    const q = state.search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    list = list.filter(m => {
+      const t = m.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      return t.includes(q);
+    });
+  }
+
+  if (state.decade !== null) {
+    list = list.filter(m => getDecade(m.year) === state.decade);
+  }
+
+  // Sort
+  list.sort((a, b) => {
+    switch(state.sort) {
+      case 'title-asc': return normalizeStr(a.title).localeCompare(normalizeStr(b.title));
+      case 'title-desc': return normalizeStr(b.title).localeCompare(normalizeStr(a.title));
+      case 'year-asc': return (a.year||9999) - (b.year||9999);
+      case 'year-desc': return (b.year||0) - (a.year||0);
+      case 'date-desc': return (b.dateAdded||'').localeCompare(a.dateAdded||'');
+      case 'date-asc': return (a.dateAdded||'').localeCompare(b.dateAdded||'');
+    }
+    return 0;
+  });
+
+  return list;
+}
+
+// Group
+function groupMovies(list, by) {
+  if (by === 'none') return [{ key: null, movies: list }];
+  
+  const groups = {};
+  list.forEach(m => {
+    let key;
+    if (by === 'decade') {
+      key = m.year ? `${getDecade(m.year)}s` : 'Sin año';
+    } else if (by === 'year') {
+      key = m.year ? String(m.year) : 'Sin año';
+    } else if (by === 'letter') {
+      const t = m.title.replace(/^[¡¿]/, '');
+      key = t[0]?.toUpperCase() || '#';
+      if (!/[A-ZÁÉÍÓÚÜÑ]/.test(key)) key = '#';
+    } else if (by === 'dateMonth') {
+      if (!m.dateAdded) { key = 'Sin fecha'; }
+      else {
+        const p = m.dateAdded.split('-');
+        const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+        key = `${months[parseInt(p[1])-1]} ${p[0]}`;
+      }
+    }
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(m);
+  });
+
+  return Object.entries(groups)
+    .sort((a, b) => {
+      if (by === 'decade' || by === 'year') return a[0] === 'Sin año' ? 1 : b[0] === 'Sin año' ? -1 : a[0].localeCompare(b[0]);
+      if (by === 'dateMonth') return b[1][0]?.dateAdded?.localeCompare(a[1][0]?.dateAdded||'') || 0;
+      return a[0].localeCompare(b[0]);
+    })
+    .map(([key, movies]) => ({ key, movies }));
+}
+
+// Render
+function renderTableRows(movies) {
+  if (!movies.length) return '';
+  return movies.map((m, i) => `
+    <tr>
+      <td class="td-num">${i+1}</td>
+      <td class="td-title">${highlight(m.title, state.search)}</td>
+      <td class="td-year">${m.year || '—'}</td>
+      <td class="td-decade"><span class="decade-tag ${decadeClass(m.year)}">${decadeLabel(m.year)}</span></td>
+      <td class="td-date">${formatDate(m.dateAdded)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderTable(movies) {
+  return `
+    <div class="table-wrap animate-in">
+      <table>
+        <thead>
+          <tr>
+            <th class="td-num">#</th>
+            <th onclick="cycleSort('title')" class="${state.sort.startsWith('title') ? (state.sort.endsWith('asc') ? 'sort-asc' : 'sort-desc') : ''}">Título</th>
+            <th onclick="cycleSort('year')" class="${state.sort.startsWith('year') ? (state.sort.endsWith('asc') ? 'sort-asc' : 'sort-desc') : ''}">Año</th>
+            <th>Época</th>
+            <th onclick="cycleSort('date')" class="${state.sort.startsWith('date') ? (state.sort.endsWith('asc') ? 'sort-asc' : 'sort-desc') : ''}">Añadida</th>
+          </tr>
+        </thead>
+        <tbody>${renderTableRows(movies)}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderGrid(movies) {
+  return `<div class="grid-view animate-in">
+    ${movies.map(m => `
+      <div class="card">
+        <div class="card-year"><span class="decade-tag ${decadeClass(m.year)}" style="padding:2px 7px;font-size:9px;">${decadeLabel(m.year)}</span> ${m.year || '—'}</div>
+        <div class="card-title">${highlight(m.title, state.search)}</div>
+        <div class="card-date">Añadida: ${formatDate(m.dateAdded)}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderGrouped(groups) {
+  if (groups[0]?.key === null) {
+    return state.view === 'table' ? renderTable(groups[0].movies) : renderGrid(groups[0].movies);
+  }
+  
+  return groups.map(g => `
+    <div class="group-section animate-in">
+      <div class="group-header">
+        <div class="group-title">${g.key}</div>
+        <span class="group-count">${g.movies.length} película${g.movies.length !== 1 ? 's' : ''}</span>
+      </div>
+      ${state.view === 'table' ? renderTable(g.movies) : renderGrid(g.movies)}
+    </div>
+  `).join('');
+}
+
+function renderStats() {
+  const all = MOVIES.filter(m => m.year);
+  const byDecade = {};
+  all.forEach(m => {
+    const d = getDecade(m.year);
+    byDecade[d] = (byDecade[d]||0)+1;
+  });
+  const maxDecade = Math.max(...Object.values(byDecade));
+  const decades = Object.entries(byDecade).sort((a,b)=>a[0]-b[0]);
+  
+  // Year timeline
+  const byYear = {};
+  all.forEach(m => { byYear[m.year] = (byYear[m.year]||0)+1; });
+  const years = Object.entries(byYear).sort((a,b)=>a[0]-b[0]);
+  const maxYear = Math.max(...Object.values(byYear));
+  
+  // By date added
+  const byMonth = {};
+  MOVIES.forEach(m => {
+    if (m.dateAdded) {
+      const p = m.dateAdded.split('-');
+      const k = `${p[0]}-${p[1]}`;
+      byMonth[k] = (byMonth[k]||0)+1;
+    }
+  });
+  const topMonths = Object.entries(byMonth).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  
+  // Decades sorted desc for top
+  const topDecades = [...decades].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  
+  const recentMovies = [...MOVIES].sort((a,b)=>(b.dateAdded||'').localeCompare(a.dateAdded||'')).slice(0,5);
+  const oldestMovies = [...all].sort((a,b)=>a.year-b.year).slice(0,5);
+  const newestMovies = [...all].sort((a,b)=>b.year-a.year).slice(0,5);
+
+  const withYear = MOVIES.filter(m=>m.year);
+  const avgYear = Math.round(withYear.reduce((s,m)=>s+m.year,0)/withYear.length);
+
+  return `
+  <div style="margin-bottom:32px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:24px;">
+      ${[
+        ['Total películas', MOVIES.length, '🎬'],
+        ['Año más antiguo', Math.min(...all.map(m=>m.year)), '📜'],
+        ['Año más reciente', Math.max(...all.map(m=>m.year)), '🆕'],
+        ['Año promedio', avgYear, '📊'],
+        ['Décadas cubiertas', decades.length, '🗓️'],
+      ].map(([label,val,icon])=>`
+        <div class="stat-card" style="text-align:center;">
+          <div style="font-size:28px;margin-bottom:6px;">${icon}</div>
+          <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--accent);line-height:1;">${val}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.12em;text-transform:uppercase;margin-top:6px;">${label}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="stats-panel animate-in">
+    <div class="stat-card">
+      <div class="stat-card-title">Películas por Década</div>
+      <div class="bar-chart">
+        ${decades.map(([d,c])=>`
+          <div class="bar-row">
+            <span class="bar-label">${d}s</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(c/maxDecade*100).toFixed(1)}%"></div></div>
+            <span class="bar-val">${c}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-title">Décadas con más títulos</div>
+      <div class="top-list">
+        ${topDecades.map(([d,c],i)=>`
+          <div class="top-item">
+            <span class="top-rank" style="color:${i===0?'var(--accent)':i===1?'var(--text-muted)':'var(--text-dim)'}">${i+1}</span>
+            <div class="top-info">
+              <div class="top-name"><span class="decade-tag ${decadeClass(parseInt(d)+5)}">${d}s</span></div>
+              <div class="top-meta">${c} películas · ${(c/MOVIES.length*100).toFixed(0)}% del total</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-title">Películas más recientes en la colección</div>
+      <div class="top-list">
+        ${recentMovies.map((m,i)=>`
+          <div class="top-item">
+            <span class="top-rank" style="color:${i===0?'var(--accent)':'var(--text-dim)'}">${i+1}</span>
+            <div class="top-info">
+              <div class="top-name">${m.title}</div>
+              <div class="top-meta">${m.year||'—'} · Añadida: ${formatDate(m.dateAdded)}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-title">Las más antiguas (por año)</div>
+      <div class="top-list">
+        ${oldestMovies.map((m,i)=>`
+          <div class="top-item">
+            <span class="top-rank" style="color:${i===0?'var(--accent)':'var(--text-dim)'}">${i+1}</span>
+            <div class="top-info">
+              <div class="top-name">${m.title}</div>
+              <div class="top-meta">${m.year} · <span class="decade-tag ${decadeClass(m.year)}">${decadeLabel(m.year)}</span></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-title">Las más recientes (por año de producción)</div>
+      <div class="top-list">
+        ${newestMovies.map((m,i)=>`
+          <div class="top-item">
+            <span class="top-rank" style="color:${i===0?'var(--accent)':'var(--text-dim)'}">${i+1}</span>
+            <div class="top-info">
+              <div class="top-name">${m.title}</div>
+              <div class="top-meta">${m.year}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-title">Meses con más incorporaciones</div>
+      <div class="top-list">
+        ${topMonths.map(([k,c],i)=>`
+          <div class="top-item">
+            <span class="top-rank" style="color:${i===0?'var(--accent)':'var(--text-dim)'}">${i+1}</span>
+            <div class="top-info">
+              <div class="top-name">${(() => {
+                const p = k.split('-');
+                const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+                return `${months[parseInt(p[1])-1]} ${p[0]}`;
+              })()}</div>
+              <div class="top-meta">${c} película${c!==1?'s':''} incorporadas</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="stat-card" style="grid-column: 1 / -1;">
+      <div class="stat-card-title">Línea de tiempo por año (${Math.min(...years.map(y=>parseInt(y[0])))}–${Math.max(...years.map(y=>parseInt(y[0])))})</div>
+      <div class="timeline-dots">
+        ${years.map(([y,c])=>`
+          <div class="timeline-dot" style="height:${Math.max(4,(c/maxYear*56)).toFixed(0)}px" title="${y}: ${c} película${c!==1?'s':''}"></div>
+        `).join('')}
+      </div>
+      <div class="timeline-years">
+        ${[years[0],years[Math.floor(years.length/4)],years[Math.floor(years.length/2)],years[Math.floor(years.length*3/4)],years[years.length-1]]
+          .map(([y])=>`<span class="timeline-year-label">${y}</span>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const filtered = getFiltered();
+  const groups = groupMovies(filtered, state.group);
+  
+  // Results count
+  const hasFilters = state.search || state.decade !== null;
+  document.getElementById('resultsCount').innerHTML = 
+    hasFilters 
+      ? `<strong>${filtered.length}</strong> de ${MOVIES.length} películas`
+      : `<strong>${MOVIES.length}</strong> películas en tu colección`;
+  document.getElementById('clearFilters').style.display = hasFilters ? 'block' : 'none';
+  
+  const content = document.getElementById('mainContent');
+  
+  if (state.view === 'stats') {
+    content.innerHTML = renderStats();
+    return;
+  }
+  
+  if (!filtered.length) {
+    content.innerHTML = `<div class="empty">
+      <div class="empty-icon">🎬</div>
+      <div class="empty-title">Sin resultados</div>
+      <div class="empty-sub">No hay películas que coincidan con tu búsqueda</div>
+    </div>`;
+    return;
+  }
+  
+  content.innerHTML = renderGrouped(groups);
+}
+
+// Decade pills
+function renderDecadePills() {
+  const decades = [...new Set(MOVIES.filter(m=>m.year).map(m=>getDecade(m.year)))].sort();
+  const container = document.getElementById('decadePills');
+  
+  container.innerHTML = ['<button class="pill ' + (state.decade === null ? 'active' : '') + '" data-d="all">Todas</button>',
+    ...decades.map(d => `<button class="pill ${decadeClass(d+5)} ${state.decade === d ? 'active' : ''}" data-d="${d}">${d}s</button>`)
+  ].join('');
+  
+  container.querySelectorAll('.pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.d;
+      state.decade = v === 'all' ? null : parseInt(v);
+      render();
+      renderDecadePills();
+    });
+  });
+}
+
+// Header stats
+function renderHeaderStats() {
+  const withYear = MOVIES.filter(m=>m.year);
+  const decades = new Set(withYear.map(m=>getDecade(m.year))).size;
+  const oldest = Math.min(...withYear.map(m=>m.year));
+  const newest = Math.max(...withYear.map(m=>m.year));
+  
+  document.getElementById('headerStats').innerHTML = `
+    <div class="stat-item"><div class="stat-num">${MOVIES.length}</div><div class="stat-label">Títulos</div></div>
+    <div class="stat-item"><div class="stat-num">${decades}</div><div class="stat-label">Décadas</div></div>
+    <div class="stat-item"><div class="stat-num">${oldest}</div><div class="stat-label">Más antiguo</div></div>
+    <div class="stat-item"><div class="stat-num">${newest}</div><div class="stat-label">Más reciente</div></div>
+  `;
+  document.getElementById('footerYear').textContent = MOVIES.length;
+}
+
+// Sort cycle via column header click
+function cycleSort(field) {
+  if (state.sort.startsWith(field)) {
+    state.sort = state.sort.endsWith('asc') ? `${field}-desc` : `${field}-asc`;
+  } else {
+    state.sort = `${field}-asc`;
+  }
+  document.getElementById('sortSelect').value = state.sort;
+  render();
+}
+window.cycleSort = cycleSort;
+
+// Events
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  render();
+});
+
+document.getElementById('sortSelect').addEventListener('change', e => {
+  state.sort = e.target.value;
+  render();
+});
+
+document.getElementById('groupSelect').addEventListener('change', e => {
+  state.group = e.target.value;
+  render();
+});
+
+['viewTable','viewGrid','viewStats'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    state.view = id.replace('view','').toLowerCase();
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    // Hide group selector when in stats
+    document.getElementById('groupSelect').parentElement.style.opacity = state.view === 'stats' ? '0.4' : '1';
+    render();
+  });
+});
+
+document.getElementById('clearFilters').addEventListener('click', () => {
+  state.search = '';
+  state.decade = null;
+  document.getElementById('searchInput').value = '';
+  renderDecadePills();
+  render();
+});
+
+// Init
+renderHeaderStats();
+renderDecadePills();
+render();
+</script>
+</body>
+</html>
